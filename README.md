@@ -86,6 +86,26 @@ Using `Win32_USBControllerDevice` is usually the better option.
 
 `Usb.Events.Example` demonstrates how to use Windows `SetupAPI.dll` functions [SetupDiGetClassDevs](https://docs.microsoft.com/en-us/windows/win32/api/setupapi/nf-setupapi-setupdigetclassdevsw), [SetupDiEnumDeviceInfo](https://docs.microsoft.com/en-us/windows/win32/api/setupapi/nf-setupapi-setupdienumdeviceinfo) and [SetupDiGetDeviceProperty](https://docs.microsoft.com/en-us/windows/win32/api/setupapi/nf-setupapi-setupdigetdevicepropertyw) together with [DEVPKEY_Device_DeviceDesc](https://docs.microsoft.com/en-us/windows-hardware/drivers/install/devpkey-device-devicedesc), [DEVPKEY_Device_BusReportedDeviceDesc](https://docs.microsoft.com/en-us/windows-hardware/drivers/install/devpkey-device-busreporteddevicedesc) and [DEVPKEY_Device_FriendlyName](https://docs.microsoft.com/en-us/windows-hardware/drivers/install/devpkey-device-friendlyname) to get "Device description", "Bus reported device description" and "Friendly name" of the `Usb.Events.UsbDevice` reported by the `Usb.Events.IUsbEventWatcher.UsbDeviceAdded` event.
 
+## Publishing on Windows
+
+The Windows watcher uses WMI through `System.Management` and does not support
+trimming or Native AOT. If a Release publish throws a
+`TypeInitializationException` while starting the watcher, check whether either
+option is enabled in your app project or publish profile. Release configuration
+alone does not enable trimming or Native AOT.
+
+Publish without either option when using the Windows watcher:
+
+```xml
+<PropertyGroup>
+  <PublishTrimmed>false</PublishTrimmed>
+  <PublishAot>false</PublishAot>
+</PropertyGroup>
+```
+
+Set these values in the application project or the publish profile you use, and
+remove any command-line overrides that enable them. See [issue #52](https://github.com/Jinjinov/Usb.Events/issues/52).
+
 ## How to build:
 
 `Usb.Events.csproj` uses `gcc` to build `UsbEventWatcher.Mac.dylib` from `UsbEventWatcher.Mac.c` when run on macOS and to build `UsbEventWatcher.Linux.so` from `UsbEventWatcher.Linux.c` when run on Linux.
